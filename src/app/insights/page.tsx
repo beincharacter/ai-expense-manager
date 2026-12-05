@@ -18,15 +18,19 @@ export default function InsightsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-lg font-semibold text-neutral-900">AI Insights — {monthLabel(selectedMonth)}</h1>
+      <h1 className="animate-enter text-lg font-semibold text-neutral-900">AI Insights — {monthLabel(selectedMonth)}</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-4">
         <div className="space-y-3">
           {insights.length === 0 && (
             <p className="text-sm text-neutral-400">No notable patterns detected yet this month.</p>
           )}
-          {insights.map((insight) => (
-            <div key={insight.id} className="rounded-lg border border-neutral-200 p-4">
+          {insights.map((insight, i) => (
+            <div
+              key={insight.id}
+              className="animate-enter rounded-lg border border-neutral-200 p-4 transition-colors duration-150 hover:border-neutral-300"
+              style={{ animationDelay: `${Math.min(i, 6) * 40}ms` }}
+            >
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-sm font-semibold text-neutral-900">{insight.title}</h3>
                 <ConfidenceBadge confidence={insight.confidence} />
@@ -44,7 +48,9 @@ export default function InsightsPage() {
           ))}
         </div>
 
-        <AssistantPanel />
+        <div className="animate-enter" style={{ animationDelay: "60ms" }}>
+          <AssistantPanel />
+        </div>
       </div>
     </div>
   );

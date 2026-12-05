@@ -45,7 +45,7 @@ export default function OverviewPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="animate-enter flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-neutral-900">SpendSense</h1>
           <p className="text-sm text-neutral-500">{monthLabel(month)}</p>
@@ -53,16 +53,23 @@ export default function OverviewPage() {
         <UploadPanel />
       </div>
 
-      <MonthTabs months={months} selected={selectedMonth} onSelect={setSelectedMonth} />
+      <div className="animate-enter" style={{ animationDelay: "30ms" }}>
+        <MonthTabs months={months} selected={selectedMonth} onSelect={setSelectedMonth} />
+      </div>
 
-      <SummaryCards
-        totalExpensesPaise={summary.totalExpensesPaise}
-        totalIncomePaise={summary.totalIncomePaise}
-        netCashFlowPaise={summary.netCashFlowPaise}
-        transactionCount={summary.transactionCount}
-      />
+      <div className="animate-enter" style={{ animationDelay: "60ms" }}>
+        <SummaryCards
+          totalExpensesPaise={summary.totalExpensesPaise}
+          totalIncomePaise={summary.totalIncomePaise}
+          netCashFlowPaise={summary.netCashFlowPaise}
+          transactionCount={summary.transactionCount}
+        />
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs text-neutral-500">
+      <div
+        className="animate-enter grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs text-neutral-500"
+        style={{ animationDelay: "100ms" }}
+      >
         <InfoCard label="Average daily spend" value={formatINR(summary.averageDailySpendPaise)} />
         <InfoCard
           label="Highest expense"
@@ -77,10 +84,10 @@ export default function OverviewPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Panel title="Spending trend">
+        <Panel title="Spending trend" delay={140}>
           <SpendingTrendChart data={trend} />
         </Panel>
-        <Panel title="Category breakdown">
+        <Panel title="Category breakdown" delay={170}>
           <CategoryBreakdownChart
             data={categoryBreakdown}
             onSelectCategory={(c) => router.push(`/categories?category=${encodeURIComponent(c)}`)}
@@ -88,20 +95,31 @@ export default function OverviewPage() {
         </Panel>
       </div>
 
-      <Panel title="Top merchants">
+      <Panel title="Top merchants" delay={200}>
         <TopMerchantsChart data={topMerchants} />
       </Panel>
 
-      <Panel title="Recent activity">
+      <Panel title="Recent activity" delay={230}>
         <RecentActivity transactions={transactions} month={month} />
       </Panel>
     </div>
   );
 }
 
-function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+function Panel({
+  title,
+  children,
+  delay = 0,
+}: {
+  title: string;
+  children: React.ReactNode;
+  delay?: number;
+}) {
   return (
-    <div className="rounded-lg border border-neutral-200 p-4">
+    <div
+      className="animate-enter rounded-lg border border-neutral-200 p-4"
+      style={{ animationDelay: `${delay}ms` }}
+    >
       <h2 className="text-sm font-semibold text-neutral-800 mb-2">{title}</h2>
       {children}
     </div>
@@ -112,7 +130,7 @@ function InfoCard({ label, value, sub }: { label: string; value: string; sub?: s
   return (
     <div className="rounded-lg border border-neutral-200 p-3">
       <p>{label}</p>
-      <p className="mt-1 text-sm font-semibold text-neutral-900">{value}</p>
+      <p className="tabular-nums mt-1 text-sm font-semibold text-neutral-900">{value}</p>
       {sub && <p className="text-neutral-400">{sub}</p>}
     </div>
   );

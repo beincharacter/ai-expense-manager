@@ -21,7 +21,7 @@ export function MonthTabs({
           key={m}
           onClick={() => onSelect(m)}
           className={cn(
-            "whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+            "press-feedback whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150",
             m === selected
               ? "bg-neutral-900 text-white"
               : "text-neutral-600 hover:bg-neutral-100"

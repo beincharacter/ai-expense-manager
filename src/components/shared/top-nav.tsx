@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { clearAllData } from "@/lib/storage/db";
 
@@ -11,6 +12,21 @@ const NAV_ITEMS = [
   { href: "/categories", label: "Categories" },
   { href: "/insights", label: "AI Insights" },
 ];
+
+function confirmDeleteLocalData() {
+  toast("Delete all local data?", {
+    description: "This removes every imported statement and transaction from this browser. It cannot be undone.",
+    duration: 8000,
+    action: {
+      label: "Delete",
+      onClick: async () => {
+        await clearAllData();
+        toast.success("Local data deleted");
+      },
+    },
+    cancel: { label: "Cancel", onClick: () => {} },
+  });
+}
 
 export function TopNav() {
   const pathname = usePathname();
@@ -29,7 +45,7 @@ export function TopNav() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "px-3 py-1.5 rounded-md text-sm font-medium transition-colors",
+                  "press-feedback px-3 py-1.5 rounded-md text-sm font-medium transition-colors duration-150",
                   active
                     ? "bg-indigo-50 text-indigo-700"
                     : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100"
@@ -41,12 +57,8 @@ export function TopNav() {
           })}
         </nav>
         <button
-          onClick={() => {
-            if (confirm("Delete all locally stored transaction data from this browser? This cannot be undone.")) {
-              clearAllData();
-            }
-          }}
-          className="ml-auto text-xs text-neutral-400 hover:text-red-500"
+          onClick={confirmDeleteLocalData}
+          className="press-feedback ml-auto text-xs text-neutral-400 hover:text-red-500 transition-colors duration-150"
         >
           Delete local data
         </button>

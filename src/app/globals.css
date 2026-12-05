@@ -3,6 +3,10 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Easing curves -- the built-in CSS easings are too weak to feel intentional. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @theme inline {
@@ -12,15 +16,77 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Numbers that change (amounts, counts) must not jitter between digit widths. */
+.tabular-nums,
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+/* Any pressable element gets instant, subtle feedback. Gated to real pointers
+   so touch devices don't get a stuck "pressed" look from tap-triggered hover. */
+@media (hover: hover) and (pointer: fine) {
+  .press-feedback {
+    transition: transform 160ms var(--ease-out);
+  }
+  .press-feedback:active {
+    transform: scale(0.97);
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: fade-in-up 320ms var(--ease-out) backwards;
+}
+
+@keyframes scale-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-panel-in {
+  transform-origin: top right;
+  animation: scale-fade-in 180ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-enter,
+  .animate-panel-in {
+    animation-duration: 1ms;
+    animation-name: none;
+    opacity: 1;
+    transform: none;
+  }
+  .press-feedback,
+  .press-feedback:active {
+    transition: none;
+    transform: none;
+  }
 }

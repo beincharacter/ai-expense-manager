@@ -10,8 +10,10 @@ export default function TransactionsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-lg font-semibold text-neutral-900">Transactions</h1>
-      <TransactionTable transactions={transactions} />
+      <h1 className="animate-enter text-lg font-semibold text-neutral-900">Transactions</h1>
+      <div className="animate-enter" style={{ animationDelay: "30ms" }}>
+        <TransactionTable transactions={transactions} />
+      </div>
     </div>
   );
 }

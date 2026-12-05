@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Toaster } from "sonner";
 import { TopNav } from "@/components/shared/top-nav";
 import { AppDataProvider } from "@/components/shared/app-data-context";
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <TopNav />
           <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6">{children}</main>
         </AppDataProvider>
+        <Toaster position="bottom-right" toastOptions={{ style: { fontSize: 13 } }} />
       </body>
     </html>
   );

@@ -27,8 +27,12 @@ export function SummaryCards({
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {cards.map((card) => (
-        <div key={card.label} className="rounded-lg border border-neutral-200 p-4">
+      {cards.map((card, i) => (
+        <div
+          key={card.label}
+          className="animate-enter rounded-lg border border-neutral-200 p-4 transition-colors duration-150 hover:border-neutral-300"
+          style={{ animationDelay: `${i * 30}ms` }}
+        >
           <p className="text-xs text-neutral-500">{card.label}</p>
           <p
             className={cn(

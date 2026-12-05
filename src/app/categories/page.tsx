@@ -71,16 +71,19 @@ function CategoriesPageInner() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-lg font-semibold text-neutral-900">Categories — {selectedMonth ? monthLabel(selectedMonth) : ""}</h1>
+      <h1 className="animate-enter text-lg font-semibold text-neutral-900">Categories — {selectedMonth ? monthLabel(selectedMonth) : ""}</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4">
-        <ul className="rounded-lg border border-neutral-200 divide-y divide-neutral-100 overflow-hidden">
+        <ul
+          className="animate-enter rounded-lg border border-neutral-200 divide-y divide-neutral-100 overflow-hidden"
+          style={{ animationDelay: "30ms" }}
+        >
           {breakdown.map((entry) => (
             <li key={entry.category}>
               <button
                 onClick={() => setSelected(entry.category)}
                 className={cn(
-                  "w-full flex items-center justify-between px-3 py-2.5 text-sm text-left hover:bg-neutral-50",
+                  "press-feedback w-full flex items-center justify-between px-3 py-2.5 text-sm text-left transition-colors duration-150 hover:bg-neutral-50",
                   entry.category === activeCategory && "bg-indigo-50"
                 )}
               >
@@ -95,7 +98,11 @@ function CategoriesPageInner() {
         </ul>
 
         {activeEntry && (
-          <div className="rounded-lg border border-neutral-200 p-4 space-y-4">
+          <div
+            key={activeEntry.category}
+            className="animate-enter rounded-lg border border-neutral-200 p-4 space-y-4"
+            style={{ animationDelay: "60ms" }}
+          >
             <div>
               <h2 className="text-base font-semibold text-neutral-900">{activeEntry.category}</h2>
               {comparisonText && <p className="text-sm text-neutral-500 mt-0.5">{comparisonText}</p>}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import type { Transaction } from "@/types/transaction";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "@/types/transaction";
 import { formatINR } from "@/lib/finance/calculations";
@@ -63,7 +64,7 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded-md border border-neutral-200 px-2 py-1.5 text-sm text-neutral-700"
+          className="rounded-md border border-neutral-200 px-2 py-1.5 text-sm text-neutral-700 transition-colors duration-150 hover:border-neutral-300"
         >
           <option value="all">All categories</option>
           {allCategories.map((c) => (
@@ -75,7 +76,7 @@ export function TransactionTable({ transactions }: { transactions: Transaction[]
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
-          className="rounded-md border border-neutral-200 px-2 py-1.5 text-sm text-neutral-700"
+          className="rounded-md border border-neutral-200 px-2 py-1.5 text-sm text-neutral-700 transition-colors duration-150 hover:border-neutral-300"
         >
           <option value="all">All types</option>
           <option value="expense">Expense</option>
@@ -149,7 +150,7 @@ function TransactionRow({ transaction }: { transaction: Transaction }) {
   const categories = transaction.type === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
 
   return (
-    <tr className="border-b border-neutral-100 last:border-0 hover:bg-neutral-50">
+    <tr className="border-b border-neutral-100 last:border-0 transition-colors duration-150 hover:bg-neutral-50">
       <td className="px-3 py-2 whitespace-nowrap text-neutral-600">
         {new Date(transaction.transactionDate).toLocaleDateString("en-IN", {
           day: "2-digit",
@@ -181,8 +182,10 @@ function TransactionRow({ transaction }: { transaction: Transaction }) {
           <button
             onClick={() => setEditing(true)}
             className={cn(
-              "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
-              transaction.needsReview ? "bg-amber-50 text-amber-700" : "bg-neutral-100 text-neutral-700"
+              "press-feedback inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition-colors duration-150",
+              transaction.needsReview
+                ? "bg-amber-50 text-amber-700 hover:bg-amber-100"
+                : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
             )}
             title={transaction.reviewReason}
           >
@@ -203,8 +206,11 @@ function TransactionRow({ transaction }: { transaction: Transaction }) {
       <td className="px-3 py-2 text-neutral-500 capitalize">{transaction.type}</td>
       <td className="px-3 py-2 text-right">
         <button
-          onClick={() => deleteTransaction(transaction.id)}
-          className="text-neutral-300 hover:text-red-500 text-xs"
+          onClick={() => {
+            deleteTransaction(transaction.id);
+            toast("Transaction deleted");
+          }}
+          className="press-feedback text-neutral-300 hover:text-red-500 text-xs transition-colors duration-150"
           title="Delete transaction"
         >
           ✕

@@ -75,7 +75,7 @@ export function AssistantPanel() {
               <button
                 key={q}
                 onClick={() => ask(q)}
-                className="block w-full text-left text-sm rounded-md border border-neutral-200 px-3 py-2 text-neutral-600 hover:bg-neutral-50"
+                className="press-feedback block w-full text-left text-sm rounded-md border border-neutral-200 px-3 py-2 text-neutral-600 transition-colors duration-150 hover:bg-neutral-50 hover:border-neutral-300"
               >
                 {q}
               </button>
@@ -88,14 +88,14 @@ export function AssistantPanel() {
             key={i}
             className={
               m.role === "user"
-                ? "ml-auto max-w-[85%] rounded-lg bg-indigo-600 text-white px-3 py-2 text-sm"
-                : "mr-auto max-w-[85%] rounded-lg bg-neutral-100 text-neutral-800 px-3 py-2 text-sm whitespace-pre-wrap"
+                ? "animate-enter ml-auto max-w-[85%] rounded-lg bg-indigo-600 text-white px-3 py-2 text-sm"
+                : "animate-enter mr-auto max-w-[85%] rounded-lg bg-neutral-100 text-neutral-800 px-3 py-2 text-sm whitespace-pre-wrap"
             }
           >
             {m.content}
           </div>
         ))}
-        {loading && <div className="text-xs text-neutral-400">Thinking…</div>}
+        {loading && <div className="animate-enter text-xs text-neutral-400">Thinking…</div>}
       </div>
 
       <form
@@ -115,7 +115,7 @@ export function AssistantPanel() {
         <button
           type="submit"
           disabled={loading || notConfigured}
-          className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+          className="press-feedback rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-indigo-700 disabled:opacity-50"
         >
           Ask
         </button>

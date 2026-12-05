@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { toast } from "sonner";
 import { processStatementFile } from "@/lib/pdf/process-statement";
 import { isStatementAlreadyImported, saveStatementImport } from "@/lib/storage/db";
 import { formatINR } from "@/lib/finance/calculations";
@@ -71,11 +72,19 @@ export function UploadPanel({ onImported }: { onImported?: () => void }) {
       await saveStatementImport(item.result.statement, item.result.transactions);
       setPending((prev) => prev.map((p, i) => (i === index ? { ...p, confirmed: true } : p)));
       onImported?.();
+      toast.success(`Imported ${item.result.transactions.length} transactions`, {
+        description: item.fileName,
+      });
     },
     [pending, onImported]
   );
 
   const confirmAll = useCallback(async () => {
+    const toImport = pending.filter((p) => !p.alreadyImported && !p.result.unsupported && !p.confirmed);
+    if (toImport.length === 0) {
+      toast("Nothing left to confirm");
+      return;
+    }
     for (let i = 0; i < pending.length; i++) {
       const item = pending[i];
       if (!item.alreadyImported && !item.result.unsupported && !item.confirmed) {
@@ -97,16 +106,19 @@ export function UploadPanel({ onImported }: { onImported?: () => void }) {
       <button
         onClick={() => inputRef.current?.click()}
         disabled={processing}
-        className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition-colors disabled:opacity-60"
+        className="press-feedback inline-flex items-center gap-2 rounded-md bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-700 transition-colors duration-150 disabled:opacity-60"
       >
         {processing ? "Processing…" : "Upload PDF statement"}
       </button>
 
       {open && pending.length > 0 && (
-        <div className="absolute right-0 mt-2 w-[480px] max-w-[92vw] rounded-lg border border-neutral-200 bg-white shadow-lg p-4 z-20">
+        <div className="animate-panel-in absolute right-0 mt-2 w-[480px] max-w-[92vw] rounded-lg border border-neutral-200 bg-white shadow-lg p-4 z-20">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-neutral-900">Import preview</h3>
-            <button onClick={() => setOpen(false)} className="text-neutral-400 hover:text-neutral-600 text-sm">
+            <button
+              onClick={() => setOpen(false)}
+              className="press-feedback text-neutral-400 hover:text-neutral-600 text-sm transition-colors duration-150"
+            >
               Close
             </button>
           </div>
@@ -117,6 +129,7 @@ export function UploadPanel({ onImported }: { onImported?: () => void }) {
                 key={`${item.fileName}-${i}`}
                 item={item}
                 onConfirm={() => confirmImport(i)}
+                index={i}
               />
             ))}
           </div>
@@ -124,7 +137,7 @@ export function UploadPanel({ onImported }: { onImported?: () => void }) {
           <div className="mt-3 pt-3 border-t border-neutral-100 flex justify-end gap-2">
             <button
               onClick={confirmAll}
-              className="rounded-md bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-700"
+              className="press-feedback rounded-md bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-700 transition-colors duration-150"
             >
               Confirm all pending
             </button>
@@ -143,9 +156,11 @@ export function UploadPanel({ onImported }: { onImported?: () => void }) {
 function ImportPreviewCard({
   item,
   onConfirm,
+  index,
 }: {
   item: PendingImport;
   onConfirm: () => void;
+  index: number;
 }) {
   const { result, alreadyImported, confirmed, fileName } = item;
 
@@ -163,8 +178,9 @@ function ImportPreviewCard({
 
   return (
     <div
+      style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}
       className={cn(
-        "rounded-md border p-3",
+        "animate-enter rounded-md border p-3 transition-colors duration-200",
         confirmed
           ? "border-emerald-200 bg-emerald-50"
           : alreadyImported
@@ -210,7 +226,7 @@ function ImportPreviewCard({
       {!alreadyImported && !confirmed && (
         <button
           onClick={onConfirm}
-          className="mt-2 w-full rounded-md bg-indigo-600 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-indigo-700"
+          className="press-feedback mt-2 w-full rounded-md bg-indigo-600 px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-indigo-700 transition-colors duration-150"
         >
           Confirm import
         </button>
