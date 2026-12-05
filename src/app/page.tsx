@@ -1,69 +1,153 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useAppData } from "@/components/shared/app-data-context";
+import { UploadPanel } from "@/components/upload/upload-panel";
+import { MonthTabs } from "@/components/dashboard/month-tabs";
+import { SummaryCards } from "@/components/dashboard/summary-cards";
+import { SpendingTrendChart } from "@/components/charts/spending-trend-chart";
+import { CategoryBreakdownChart } from "@/components/charts/category-breakdown-chart";
+import { TopMerchantsChart } from "@/components/charts/top-merchants-chart";
+import {
+  getCategoryBreakdown,
+  getMonthlySummary,
+  getMonthlyTrend,
+  getTopMerchants,
+  monthLabel,
+  formatINR,
+} from "@/lib/finance/calculations";
+import { useRouter } from "next/navigation";
+
+export default function OverviewPage() {
+  const { transactions, isLoading, months, selectedMonth, setSelectedMonth } = useAppData();
+  const router = useRouter();
+
+  if (isLoading) {
+    return <p className="text-sm text-neutral-400">Loading…</p>;
+  }
+
+  if (transactions.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center text-center py-24 gap-4">
+        <h1 className="text-xl font-semibold text-neutral-900">SpendSense</h1>
+        <p className="text-sm text-neutral-500 max-w-sm">
+          Upload a Google Pay transaction statement PDF to see where your money went.
+        </p>
+        <UploadPanel />
+      </div>
+    );
+  }
+
+  const month = selectedMonth!;
+  const summary = getMonthlySummary(transactions, month);
+  const trend = getMonthlyTrend(transactions);
+  const categoryBreakdown = getCategoryBreakdown(transactions, month);
+  const topMerchants = getTopMerchants(transactions, month, 8);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold text-neutral-900">SpendSense</h1>
+          <p className="text-sm text-neutral-500">{monthLabel(month)}</p>
+        </div>
+        <UploadPanel />
+      </div>
+
+      <MonthTabs months={months} selected={selectedMonth} onSelect={setSelectedMonth} />
+
+      <SummaryCards
+        totalExpensesPaise={summary.totalExpensesPaise}
+        totalIncomePaise={summary.totalIncomePaise}
+        netCashFlowPaise={summary.netCashFlowPaise}
+        transactionCount={summary.transactionCount}
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs text-neutral-500">
+        <InfoCard label="Average daily spend" value={formatINR(summary.averageDailySpendPaise)} />
+        <InfoCard
+          label="Highest expense"
+          value={summary.highestExpense ? formatINR(summary.highestExpense.amount) : "—"}
+          sub={summary.highestExpense?.merchant}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        <InfoCard
+          label="Most expensive category"
+          value={summary.mostExpensiveCategory?.category ?? "—"}
+          sub={summary.mostExpensiveCategory ? formatINR(summary.mostExpensiveCategory.totalPaise) : undefined}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Panel title="Spending trend">
+          <SpendingTrendChart data={trend} />
+        </Panel>
+        <Panel title="Category breakdown">
+          <CategoryBreakdownChart
+            data={categoryBreakdown}
+            onSelectCategory={(c) => router.push(`/categories?category=${encodeURIComponent(c)}`)}
+          />
+        </Panel>
+      </div>
+
+      <Panel title="Top merchants">
+        <TopMerchantsChart data={topMerchants} />
+      </Panel>
+
+      <Panel title="Recent activity">
+        <RecentActivity transactions={transactions} month={month} />
+      </Panel>
     </div>
+  );
+}
+
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-lg border border-neutral-200 p-4">
+      <h2 className="text-sm font-semibold text-neutral-800 mb-2">{title}</h2>
+      {children}
+    </div>
+  );
+}
+
+function InfoCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
+  return (
+    <div className="rounded-lg border border-neutral-200 p-3">
+      <p>{label}</p>
+      <p className="mt-1 text-sm font-semibold text-neutral-900">{value}</p>
+      {sub && <p className="text-neutral-400">{sub}</p>}
+    </div>
+  );
+}
+
+function RecentActivity({
+  transactions,
+  month,
+}: {
+  transactions: ReturnType<typeof useAppData>["transactions"];
+  month: string;
+}) {
+  const recent = transactions
+    .filter((t) => t.transactionDate.startsWith(month))
+    .slice(-8)
+    .reverse();
+
+  if (recent.length === 0) {
+    return <p className="text-sm text-neutral-400">No transactions this month.</p>;
+  }
+
+  return (
+    <ul className="divide-y divide-neutral-100">
+      {recent.map((t) => (
+        <li key={t.id} className="flex items-center justify-between py-2 text-sm">
+          <div className="min-w-0">
+            <p className="truncate text-neutral-800">{t.merchant ?? t.recipient ?? t.description}</p>
+            <p className="text-xs text-neutral-400">{t.category}</p>
+          </div>
+          <span className={t.type === "income" ? "text-emerald-600" : "text-neutral-700"}>
+            {t.type === "income" ? "+" : "−"}
+            {formatINR(t.amount)}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
