@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { processStatementFile } from "@/lib/pdf/process-statement";
 import { isStatementAlreadyImported, saveStatementImport } from "@/lib/storage/db";
 import { formatINR } from "@/lib/finance/calculations";
-import type { ExtractionResult } from "@/types/transaction";
+import type { ExtractionResult, ParsedTransactionBlock } from "@/types/transaction";
 import { cn } from "@/lib/utils";
 
 interface PendingImport {
@@ -53,6 +53,7 @@ export function UploadPanel({ onImported }: { onImported?: () => void }) {
               recordsRequiringReview: 0,
             },
             warnings: [],
+            failedBlocks: [],
             unsupported: { reason: "unknown_format", message: "Could not read this file as a PDF." },
           },
           alreadyImported: false,
@@ -223,6 +224,8 @@ function ImportPreviewCard({
         </p>
       ))}
 
+      {result.failedBlocks.length > 0 && <FailedBlocksTable blocks={result.failedBlocks} />}
+
       {!alreadyImported && !confirmed && (
         <button
           onClick={onConfirm}
@@ -230,6 +233,49 @@ function ImportPreviewCard({
         >
           Confirm import
         </button>
+      )}
+    </div>
+  );
+}
+
+const ERROR_LABELS: Record<string, string> = {
+  missing_or_invalid_date: "Date missing or unrecognized",
+  unrecognized_month: "Month name not recognized",
+  missing_or_invalid_time: "Time missing or unrecognized",
+  missing_direction_or_counterparty: "Paid to / Received from line missing",
+  missing_transaction_id: "Transaction ID missing",
+  missing_payment_method: "Payment method missing",
+  missing_or_invalid_amount: "Amount missing or unrecognized",
+};
+
+function FailedBlocksTable({ blocks }: { blocks: ParsedTransactionBlock[] }) {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <div className="mt-2 rounded-md border border-amber-200 bg-amber-50/60">
+      <button
+        onClick={() => setExpanded((v) => !v)}
+        className="press-feedback flex w-full items-center justify-between px-2 py-1.5 text-[11px] font-medium text-amber-800"
+      >
+        <span>
+          {blocks.length} record{blocks.length === 1 ? "" : "s"} could not be parsed
+        </span>
+        <span>{expanded ? "Hide" : "Show"}</span>
+      </button>
+
+      {expanded && (
+        <div className="space-y-2 border-t border-amber-200 p-2">
+          {blocks.map((block, idx) => (
+            <div key={idx} className="rounded border border-amber-200 bg-white p-2">
+              <p className="text-[11px] font-medium text-amber-700">
+                {block.errors.map((e) => ERROR_LABELS[e] ?? e).join(", ") || "Unrecognized record"}
+              </p>
+              <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-[10.5px] leading-snug text-neutral-700">
+                {block.rawLines.join("\n")}
+              </pre>
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );

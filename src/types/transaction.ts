@@ -106,6 +106,7 @@ export interface ExtractionResult {
     recordsRequiringReview: number;
   };
   warnings: string[];
+  failedBlocks: ParsedTransactionBlock[];
   unsupported?: {
     reason: "scanned_pdf" | "password_protected" | "no_transactions" | "unknown_format";
     message: string;

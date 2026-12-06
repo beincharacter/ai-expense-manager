@@ -92,14 +92,21 @@ export async function processStatementFile(file: File): Promise<ExtractionResult
     }, statement);
   }
 
-  const transactions = blocks
-    .map((b) => blockToTransaction(b, statement.id))
-    .filter((t): t is Transaction => t !== null);
+  const transactions: Transaction[] = [];
+  const failedBlocks: ParsedTransactionBlock[] = [];
+  for (const b of blocks) {
+    const t = blockToTransaction(b, statement.id);
+    if (t) {
+      transactions.push(t);
+    } else {
+      failedBlocks.push(b);
+    }
+  }
 
   const warnings: string[] = [];
-  if (transactions.length !== blocks.length) {
+  if (failedBlocks.length > 0) {
     warnings.push(
-      `${blocks.length - transactions.length} of ${blocks.length} detected record(s) could not be parsed and were excluded. Review the source PDF.`
+      `${failedBlocks.length} of ${blocks.length} detected record(s) could not be parsed and were excluded. Review the source PDF.`
     );
   }
 
@@ -121,7 +128,7 @@ export async function processStatementFile(file: File): Promise<ExtractionResult
     );
   }
 
-  return { statement, transactions, blocks, reconciliation, warnings };
+  return { statement, transactions, blocks, reconciliation, warnings, failedBlocks };
 }
 
 function emptyResultWithIssue(
@@ -147,6 +154,7 @@ function emptyResultWithIssue(
       recordsRequiringReview: 0,
     },
     warnings: [],
+    failedBlocks: [],
     unsupported,
   };
 }
