@@ -52,3 +52,4 @@ calculation functions.
   manual/browser smoke testing from the same fixture data the unit tests use.
 
 See `../PRD/20261205-2203.md` for the full product requirements.
+# ai-expense-manager
